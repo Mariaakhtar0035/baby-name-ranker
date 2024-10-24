@@ -1,5 +1,17 @@
 #!/bin/bash
+# A test script for the bn utility 
+# Maria Akhtar, McMaster University, 2024
 
+###########################
+# Run test cases for bn utility
+# Globals: None
+# Arguments: 
+#   $1 = description of the test case
+#   $2 = command to execute
+#   $3 = expected output
+# Outputs: Status of test case (pass/fail)
+# Returns: N.A.
+###########################
 run_test() {
     description="$1"
     command="$2"
@@ -8,12 +20,13 @@ run_test() {
     echo "Running test: $description"
     output=$(eval "$command" 2>&1)
     
+    # Check if the output matches the expected output
     if [[ "$output" == "$expected" ]]; then
         echo "PASSED: $description"
     else
         echo "FAILED: $description"
         echo "Expected: $expected"
-        echo "Got: $output"
+        echo "Actual: $output"
     fi
     echo
 }
