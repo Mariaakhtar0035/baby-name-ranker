@@ -50,6 +50,7 @@ help() {
 #   $2 = year to search
 #   $3 = gender to search (F|M|B)
 #   $4 = gender in text form (female|male)
+#   $5 = path to year file 
 # Outputs: Rank and status of the name on stdout
 # Returns: N.A.
 ###########################
@@ -62,15 +63,15 @@ rank() {
 
 
     # Count total names matching the specified gender
-    total_names_number=$(ggrep -P -i ",$gender," "$file" | wc -l | xargs)
-    total_names_list=$(ggrep -P -i ",$gender," "$file")
+    total_names_number=$(grep -P -i ",$gender," "$file" | wc -l | xargs)
+    total_names_list=$(grep -P -i ",$gender," "$file")
 
-    grep_result=$(echo "$total_names_list" | ggrep -P -n -i "$name,$gender")
+    grep_result=$(echo "$total_names_list" | grep -P -n -i "$name,$gender")
     
 
     # Extract rank and format output
     if [[ -n "$grep_result" ]]; then
-        rank=$(echo "$grep_result" | head -n 1 | ggrep -P -o '^[0-9]*')
+        rank=$(echo "$grep_result" | head -n 1 | grep -P -o '^[0-9]*')
         echo "$year: $name ranked $rank out of $total_names_number $gender_text names."
     else
         echo "$name not found among $gender_text names."
