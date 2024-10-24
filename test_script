@@ -19,33 +19,33 @@ run_test() {
 }
 
 # Test case 1: Help option
-run_test "Help option" "./bn.sh --help" "$(./bn.sh --help)"
+run_test "Help option" "./bn --help" "$(./bn.sh --help)"
 
 # Test case 2: Invalid number of arguments
-run_test "Invalid number of arguments" "./bn.sh 1990" "Usage: bn <year> <assigned gender: f|F|m|M|b|B>"
+run_test "Invalid number of arguments" "./bn 1990" "Usage: bn <year> <assigned gender: f|F|m|M|b|B>"
 
 # Test case 3: Invalid year format
-run_test "Invalid year format" "./bn.sh abc F" "Badly formatted year: abc
+run_test "Invalid year format" "./bn abc F" "Badly formatted year: abc
 Usage: bn <year> <assigned gender: f|F|m|M|b|B>"
 
 # Test case 4: Invalid gender format
-run_test "Invalid gender format" "./bn.sh 1990 x" "Badly formatted assigned gender: x
+run_test "Invalid gender format" "./bn 1990 x" "Badly formatted assigned gender: x
 Usage: bn <year> <assigned gender: f|F|m|M|b|B>"""
 
 # Test case 5: Valid male name search 
-run_test "Valid male name search" "echo 'Sam' | ./bn.sh 1969 M" "1969: Sam ranked 318 out of 5042 male names."
+run_test "Valid male name search" "echo 'Sam' | ./bn 1969 M" "1969: Sam ranked 318 out of 5042 male names."
 
 # Test case 6: Valid female name search
-run_test "Valid female name search" "echo 'Lucy' | ./bn.sh 2000 F" "2000: Lucy ranked 324 out of 17658 female names."
+run_test "Valid female name search" "echo 'Lucy' | ./bn 2000 F" "2000: Lucy ranked 324 out of 17658 female names."
 
 # Test case 7: Search for a name that doesn't exist
-run_test "Non-existent name search" "echo 'NonexistentName' | ./bn.sh 1980 M" "NonexistentName not found among male names."
+run_test "Non-existent name search" "echo 'NonexistentName' | ./bn 1980 M" "NonexistentName not found among male names."
 
 # Test case 9: Search for both genders
-run_test "Both genders search" "echo 'Sam' | ./bn.sh 1969 b" "1969: Sam ranked 318 out of 5042 male names.
+run_test "Both genders search" "echo 'Sam' | ./bn 1969 b" "1969: Sam ranked 318 out of 5042 male names.
 1969: Sam ranked 5861 out of 8708 female names."
 
 # Test case 10: No data for year
-run_test "No data for year" "./bn.sh 1111 M" "No data for 1111."
+run_test "No data for year" "./bn 1111 M" "No data for 1111."
 
 
