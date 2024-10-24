@@ -19,7 +19,7 @@ run_test() {
 }
 
 # Test case 1: Help option
-run_test "Help option" "./bn --help" "$(./bn.sh --help)"
+run_test "Help option" "./bn --help" "$(./bn --help)"
 
 # Test case 2: Invalid number of arguments
 run_test "Invalid number of arguments" "./bn 1990" "Usage: bn <year> <assigned gender: f|F|m|M|b|B>"
