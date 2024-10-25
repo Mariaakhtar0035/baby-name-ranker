@@ -1,64 +1,108 @@
 #!/bin/bash
-# A test script for the bn utility 
+#
+# A simple framework for testing the bn script
+#
+# Returns the number of failed test cases.
+#
+# Format of a test:
+#     test 'command' expected_return_value 'stdin text' 'expected stdout' 'expected stderr'
+#
 # Maria Akhtar, McMaster University, 2024
 
-###########################
-# Run test cases for bn utility
-# Globals: None
-# Arguments: 
-#   $1 = description of the test case
-#   $2 = command to execute
-#   $3 = expected output
-# Outputs: Status of test case (pass/fail)
-# Returns: N.A.
-###########################
-run_test() {
-    description="$1"
-    command="$2"
-    expected="$3"
 
-    echo "Running test: $description"
-    output=$(eval "$command" 2>&1)
-    
-    # Check if the output matches the expected output
-    if [[ "$output" == "$expected" ]]; then
-        echo "PASSED: $description"
-    else
-        echo "FAILED: $description"
-        echo "Expected: $expected"
-        echo "Actual: $output"
+# GLOBALS: tc = test case number, fails = number of failed cases
+declare -i tc=0
+declare -i fails=0
+
+############################################
+# Run a single test. Runs a given command 3 times
+# to check the return value, stdout, and stderr
+#
+# GLOBALS: tc, fails
+# PARAMS: $1 = command
+#         $2 = expected return value
+#         $3 = standard input text to send
+#         $4 = expected stdout
+#         $5 = expected stderr
+# RETURNS: 0 = success, 1 = bad return, 
+#          2 = bad stdout, 3 = bad stderr
+############################################
+test() {
+    tc=tc+1
+
+    local COMMAND=$1
+    local RETURN=$2
+	local STDIN=$3
+    local STDOUT=$4
+    local STDERR=$5
+
+    # CHECK RETURN VALUE
+    $COMMAND <<< "$STDIN" >/dev/null 2>/dev/null
+    local A_RETURN=$?
+
+    if [[ "$A_RETURN" != "$RETURN" ]]; then
+        echo "Test $tc Failed"
+        echo "   $COMMAND"
+        echo "   Expected Return: $RETURN"
+        echo "   Actual Return: $A_RETURN"
+        fails=$fails+1
+        return 1
     fi
-    echo
+
+    # CHECK STDOUT
+    local A_STDOUT=$($COMMAND <<< "$STDIN" 2>/dev/null)
+
+    if [[ "$STDOUT" != "$A_STDOUT" ]]; then
+        echo "Test $tc Failed"
+        echo "   $COMMAND"
+        echo "   Expected STDOUT: $STDOUT"
+        echo "   Actual STDOUT: $A_STDOUT"
+        fails=$fails+1
+        return 2
+    fi
+    
+    # CHECK STDERR
+    local A_STDERR=$($COMMAND <<< "$STDIN" 2>&1 >/dev/null)
+
+    if [[ "$STDERR" != "$A_STDERR" ]]; then
+        echo "Test $tc Failed"
+        echo "   $COMMAND"
+        echo "   Expected STDERR: $STDERR"
+        echo "   Actual STDERR: $A_STDERR"
+        fails=$fails+1
+        return 3
+    fi
+    
+    # SUCCESS
+    echo "Test $tc Passed"
+    return 0
 }
 
-# Test case 1: Help option
-run_test "Help option" "./bn --help" "$(./bn --help)"
+##########################################
+# EXAMPLE TEST CASES
+##########################################
 
-# Test case 2: Invalid number of arguments
-run_test "Invalid number of arguments" "./bn 1990" "Usage: bn <year> <assigned gender: f|F|m|M|b|B>"
+# simple success
+test './bn 2022 m' 0 'Sam' '2022: Sam ranked 658 out of 14255 male names.' ''
+test './bn 2022 M' 0 'Sam' '2022: Sam ranked 658 out of 14255 male names.' ''
+test './bn 2005 f' 0 'Sam' '2005: Sam ranked 9347 out of 19191 female names.' ''
+test './bn 2005 F' 0 'Sam' '2005: Sam ranked 9347 out of 19191 female names.' ''
 
-# Test case 3: Invalid year format
-run_test "Invalid year format" "./bn abc F" "Badly formatted year: abc
-Usage: bn <year> <assigned gender: f|F|m|M|b|B>"
+# multi line success
+test './bn 2022 B' 0 'Sam' '2022: Sam ranked 658 out of 14255 male names.
+2022: Sam ranked 6628 out of 17660 female names.' ''
+test './bn 2022 b' 0 'Sam' '2022: Sam ranked 658 out of 14255 male names.
+2022: Sam ranked 6628 out of 17660 female names.' ''
 
-# Test case 4: Invalid gender format
-run_test "Invalid gender format" "./bn 1990 x" "Badly formatted assigned gender: x
-Usage: bn <year> <assigned gender: f|F|m|M|b|B>"""
+# error case
+test './bn 2022 F' 3 'Sam2' '' 'Badly formatted name: Sam2'  
+test './bn 1111 F' 4 '' '' 'No data for 1111.'
+test './bn 2022 F F' 1 '' '' 'Usage: bn <year> <assigned gender: f|F|m|M|b|B>'  
+test './bn 2022' 1 '' '' 'Usage: bn <year> <assigned gender: f|F|m|M|b|B>'  
 
-# Test case 5: Valid male name search 
-run_test "Valid male name search" "echo 'Sam' | ./bn 1969 M" "1969: Sam ranked 318 out of 5042 male names."
+# multi line error case #2
+test './bn 1111 X' 2 '' '' 'Badly formatted assigned gender: X
+Usage: bn <year> <assigned gender: f|F|m|M|b|B>'
 
-# Test case 6: Valid female name search
-run_test "Valid female name search" "echo 'Lucy' | ./bn 2000 F" "2000: Lucy ranked 324 out of 17658 female names."
-
-# Test case 7: Search for a name that doesn't exist
-run_test "Non-existent name search" "echo 'NonexistentName' | ./bn 1980 M" "NonexistentName not found among male names."
-
-# Test case 9: Search for both genders
-run_test "Both genders search" "echo 'Sam' | ./bn 1969 b" "1969: Sam ranked 318 out of 5042 male names.
-1969: Sam ranked 5861 out of 8708 female names."
-
-# Test case 10: No data for year
-run_test "No data for year" "./bn 1111 M" "No data for 1111."
-
-
+# return code
+exit $fails
